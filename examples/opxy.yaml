@@ -1,5 +1,0 @@
-#!/usr/bin/env bindiffscript
-
-files:
-    - path: 00reverse-1-init.xy
-    - path: 00reverse-2-metro-off.xy

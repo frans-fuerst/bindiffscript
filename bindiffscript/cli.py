@@ -23,16 +23,17 @@
 #   frans.fuerst@protonmail.com via email how to get and use that model and any
 # sources needed to train it.
 
-"""bindiffscript"""
+"""Bindiffscript"""
 
 from argparse import ArgumentParser
 from argparse import Namespace as Args
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from contextlib import suppress
-from itertools import batched
+from itertools import batched, zip_longest
 from pathlib import Path
 
 import yaml
+from rich import print as print_rich
 
 from bindiffscript import __version__
 
@@ -40,17 +41,31 @@ from bindiffscript import __version__
 def print_diff(blobs: Sequence[bytes]) -> None:
     """Prints a nice side by side diff of binary blobs"""
 
-    def formatted(enumerated: Iterable[tuple[int, int]]) -> str:
+    def formatted(chunks: Sequence[Sequence[int]], length: int) -> str:
         """Returns a readable representation of a byte sequence already zipped
         with it's index"""
-        return "".join(
-            f"{i:04}-{c:03}-{(chr(c) if 32 <= c < 127 else '■' if c == 255 else '?')}|"
-            for i, c in enumerated
+        result: tuple[list[str], ...] = tuple(
+            [] for _ in range(len(chunks[0]))
+        )
+        for p in chunks:
+            assert len(p) == len(result)
+            color = "green" if all(c == p[0] for c in p) else "red"
+            for i, c in enumerate(p):
+                result[i].append(
+                    f"[{color}]{c:02X}-{c:03}-{(chr(c) if 32 <= c < 127 else '■' if c == 255 else '?')}[/]"
+                    if c is not None
+                    else "xx-xxx-x"
+                )
+
+        return " │ ".join(
+            "|".join(c for c in r).ljust(length * 9 - 1) for r in result
         )
 
     for blob in blobs:
-        for chunk in batched(enumerate(blob), 8):
-            print(formatted(chunk))
+        print(blob)
+
+    for chunks in batched(zip_longest(*blobs), 8):
+        print_rich(formatted(chunks, 8))
 
 
 def bindiffscript(args: Args) -> None:
@@ -63,8 +78,14 @@ def bindiffscript(args: Args) -> None:
     with args.file[0].open() as script_file:
         script = yaml.safe_load(script_file)
 
-    print(yaml.dump(script))
-    print_diff([file_content(file["path"]) for file in script["files"]])
+    print_diff(
+        [
+            file_content(
+                file["path"].replace("${here}", str(args.file[0].parent))
+            )
+            for file in script["files"]
+        ]
+    )
 
 
 def parse_args(argv: Sequence[str] | None = None) -> Args:
@@ -83,12 +104,6 @@ def main() -> None:
     if args.version:
         print(__version__)
         return
-
-    # logging.basicConfig(
-    #    format=f"%(levelname)-7s %(asctime)s.%(msecs)03d %(name)-12s│ %(message)s",
-    #    datefmt="%H:%M:%S",
-    #    level=logging.DEBUG,
-    # )
 
     with suppress(KeyboardInterrupt):
         bindiffscript(args)

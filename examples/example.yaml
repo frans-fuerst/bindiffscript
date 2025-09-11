@@ -1,0 +1,5 @@
+#!/usr/bin/env bindiffscript
+
+files:
+    - path: ${here}/short_text-1.txt
+    - path: ${here}/short_text-2.txt
