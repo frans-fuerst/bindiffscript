@@ -56,9 +56,9 @@ def print_diff(blobs: Sequence[bytes]) -> None:
                     if c is not None
                     else "xx-xxx-x"
                 )
-
         return " │ ".join(
-            "|".join(c for c in r).ljust(length * 9 - 1) for r in result
+            "|".join(c for c in r) + " " * (length - len(r)) * 9
+            for r in result
         )
 
     for blob in blobs:
@@ -71,17 +71,23 @@ def print_diff(blobs: Sequence[bytes]) -> None:
 def bindiffscript(args: Args) -> None:
     """Magic happens here"""
 
-    def file_content(path: str) -> bytes:
+    def padded_file_content(
+        path: str, padding: None | Sequence[Sequence[int]]
+    ) -> bytes:
         with Path(path).open("rb") as input_file:
-            return input_file.read()
+            raw_data = bytearray(input_file.read())
+            for index, amount in padding or []:
+                raw_data[index:index] = b"\x20" * amount
+            return bytes(raw_data)
 
     with args.file[0].open() as script_file:
         script = yaml.safe_load(script_file)
 
     print_diff(
         [
-            file_content(
-                file["path"].replace("${here}", str(args.file[0].parent))
+            padded_file_content(
+                file["path"].replace("${here}", str(args.file[0].parent)),
+                file.get("padding"),
             )
             for file in script["files"]
         ]
