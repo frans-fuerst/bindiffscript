@@ -51,7 +51,7 @@ See the `examples` folder for syntax and inspiration!
 ## Wishlist
 
 - [x] Readme
-- [ ] Set width
+- [x] Make width configurable via `width` attribute or command line option
 - [ ] Configure cell format
 - [ ] Update on change
 - [ ] Bash completion

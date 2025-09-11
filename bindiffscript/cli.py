@@ -38,10 +38,10 @@ from rich import print as print_rich
 from bindiffscript import __version__
 
 
-def print_diff(blobs: Sequence[bytes]) -> None:
+def print_diff(blobs: Sequence[bytes], width: int) -> None:
     """Prints a nice side by side diff of binary blobs"""
 
-    def formatted(chunks: Sequence[Sequence[int]], length: int) -> str:
+    def formatted(chunks: Sequence[Sequence[int]], width: int) -> str:
         """Returns a readable representation of a byte sequence already zipped
         with it's index"""
         result: tuple[list[str], ...] = tuple(
@@ -57,15 +57,14 @@ def print_diff(blobs: Sequence[bytes]) -> None:
                     else "xx-xxx-x"
                 )
         return " │ ".join(
-            "|".join(c for c in r) + " " * (length - len(r)) * 9
-            for r in result
+            "|".join(c for c in r) + " " * (width - len(r)) * 9 for r in result
         )
 
     for blob in blobs:
         print(blob)
 
-    for chunks in batched(zip_longest(*blobs), 8):
-        print_rich(formatted(chunks, 8))
+    for chunks in batched(zip_longest(*blobs), width):
+        print_rich(formatted(chunks, width))
 
 
 def bindiffscript(args: Args) -> None:
@@ -90,7 +89,8 @@ def bindiffscript(args: Args) -> None:
                 file.get("padding"),
             )
             for file in script["files"]
-        ]
+        ],
+        args.width or script.get("width", 8),
     )
 
 
@@ -99,6 +99,12 @@ def parse_args(argv: Sequence[str] | None = None) -> Args:
     parser = ArgumentParser(__doc__)
     parser.add_argument("--version", action="store_true")
     parser.add_argument("--verbose", "-v", action="store_true")
+    parser.add_argument(
+        "--width",
+        "-w",
+        type=int,
+        help="Amount of items/characters to show per line (defaults to 8)",
+    )
     parser.add_argument("file", type=Path, nargs="+")
 
     return parser.parse_args(argv)

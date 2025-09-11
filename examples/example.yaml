@@ -1,5 +1,6 @@
 #!/usr/bin/env bindiffscript
 
+width: 12
 files:
     - path: ${here}/short_text-1.txt
       padding:
