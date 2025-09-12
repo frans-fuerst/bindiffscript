@@ -94,7 +94,7 @@ repos:
             id: check-python-format
             language: system
             entry: uv run ruff
-            args: [format, --check]
+            args: [format, --check, --diff]
             types: [file, python]
             exclude: ^(_UNTRACKED/)
 
