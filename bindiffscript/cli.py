@@ -34,6 +34,7 @@ from pathlib import Path
 
 import yaml
 from rich import print as print_rich
+from rich.markup import escape as markup_escape
 
 from bindiffscript import __version__
 
@@ -52,7 +53,7 @@ def print_diff(blobs: Sequence[bytes], width: int) -> None:
             color = "green" if all(c == p[0] for c in p) else "red"
             for i, c in enumerate(p):
                 result[i].append(
-                    f"[{color}]{c:02X}-{c:03}-{(chr(c) if 32 <= c < 127 else '■' if c == 255 else '?')}[/]"
+                    f"[{color}]{c:02X}-{c:03}-{markup_escape(chr(c) if 32 <= c < 127 else '■' if c == 255 else '?')}[/]"
                     if c is not None
                     else "xx-xxx-x"
                 )
