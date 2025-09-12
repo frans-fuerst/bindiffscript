@@ -89,7 +89,7 @@ def bindiffscript(args: Args) -> None:
             padded_file_content(
                 file["path"].replace("${here}", str(args.file[0].parent)),
                 file.get("padding"),
-            )
+            )[: args.head or script.get("head")]
             for file in script["files"]
         ],
         args.width or script.get("width", 8),
@@ -106,6 +106,11 @@ def parse_args(argv: Sequence[str] | None = None) -> Args:
         "-w",
         type=int,
         help="Amount of items/characters to show per line (defaults to 8)",
+    )
+    parser.add_argument(
+        "--head",
+        type=int,
+        help="Show only <head> first bytes of each file",
     )
     parser.add_argument("file", type=Path, nargs="+")
 
