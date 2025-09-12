@@ -52,6 +52,7 @@ See the `examples` folder for syntax and inspiration!
 
 - [x] Readme
 - [x] Make width configurable via `width` attribute or command line option
+- [x] Allow to specify padding value
 - [ ] Configure cell format
 - [ ] Update on change
 - [ ] Bash completion
