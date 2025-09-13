@@ -1,6 +1,6 @@
 [project]
 name = "bindiffscript"
-version = "0.1.0"
+version = "0.2.0"
 description = "bindiffscript"
 authors = [{name = "Frans Fürst", email = "frans.fuerst+gitlab@protonmail.com"}]
 readme = "README.md"
