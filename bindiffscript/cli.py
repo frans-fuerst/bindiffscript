@@ -39,7 +39,9 @@ from rich.markup import escape as markup_escape
 from bindiffscript import __version__
 
 
-def print_diff(blobs: Sequence[bytes], width: int) -> None:
+def print_diff(
+    blobs: Sequence[bytes], width: int, context: None | int
+) -> None:
     """Prints a nice side by side diff of binary blobs"""
 
     def formatted(chunks: Sequence[Sequence[int]], width: int) -> str:
@@ -61,11 +63,20 @@ def print_diff(blobs: Sequence[bytes], width: int) -> None:
             "|".join(c for c in r) + " " * (width - len(r)) * 9 for r in result
         )
 
+    lines = list(batched(zip_longest(*blobs), width))
+    switches: set[int] = set()
+    if context is not None:
+        for i, line in enumerate(lines):
+            if any(e[0] != e[1] for e in line):
+                for c in range(-context, 1 + context):
+                    switches.add(max(0, min(len(lines) - 1, i + c)))
+
     for blob in blobs:
         print(blob)
 
-    for chunks in batched(zip_longest(*blobs), width):
-        print_rich(formatted(chunks, width))
+    for i, chunks in enumerate(lines):
+        if context is None or i in switches:
+            print_rich(formatted(chunks, width))
 
 
 def bindiffscript(args: Args) -> None:
@@ -93,6 +104,7 @@ def bindiffscript(args: Args) -> None:
             for file in script["files"]
         ],
         args.width or script.get("width", 8),
+        args.context or script.get("context"),
     )
 
 
@@ -106,6 +118,11 @@ def parse_args(argv: Sequence[str] | None = None) -> Args:
         "-w",
         type=int,
         help="Amount of items/characters to show per line (defaults to 8)",
+    )
+    parser.add_argument(
+        "--context",
+        type=int,
+        help="Show @context lines around mismatching lines",
     )
     parser.add_argument(
         "--head",

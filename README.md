@@ -54,6 +54,7 @@ See the `examples` folder for syntax and inspiration!
 - [x] Make width configurable via `width` attribute or command line option
 - [x] Allow to specify padding value
 - [x] Clip long files via `head`
+- [x] Skip identical lines (i.e. context around differring lines)
 - [ ] Configure cell format
 - [ ] Update on change
 - [ ] Bash completion
