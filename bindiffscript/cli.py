@@ -87,7 +87,9 @@ def bindiffscript(args: Args) -> None:
     ) -> bytes:
         with Path(path).open("rb") as input_file:
             raw_data = bytearray(input_file.read())
-            for index, amount, *rest in padding or []:
+            for index, amount, *rest in sorted(
+                padding or [], key=lambda x: x[0], reverse=True
+            ):
                 padding_value = rest[0].to_bytes() if rest else b"\ff"
                 raw_data[index:index] = padding_value * amount
             return bytes(raw_data)
